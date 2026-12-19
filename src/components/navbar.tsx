@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -59,31 +59,27 @@ export function Navbar() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  const loadNotifications = useCallback(async () => {
-    if (!isAuthenticated) {
-      setNotifications([]);
-      setUnreadCount(0);
-      return;
-    }
-    try {
-      const res = await apiFetch<{
-        success: boolean;
-        data: { notifications: NotificationItem[]; unreadCount: number };
-      }>("/api/notifications", { auth: true });
-      setNotifications(res.data.notifications);
-      setUnreadCount(res.data.unreadCount);
-    } catch {
-      // notifications are non-critical
-    }
-  }, [isAuthenticated]);
-
   useEffect(() => {
-    void loadNotifications();
-  }, [loadNotifications, pathname]);
-
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
+    if (!isAuthenticated) return;
+    let active = true;
+    (async () => {
+      try {
+        const res = await apiFetch<{
+          success: boolean;
+          data: { notifications: NotificationItem[]; unreadCount: number };
+        }>("/api/notifications", { auth: true });
+        if (active) {
+          setNotifications(res.data.notifications);
+          setUnreadCount(res.data.unreadCount);
+        }
+      } catch {
+        // notifications are non-critical
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, pathname]);
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -373,6 +369,7 @@ export function Navbar() {
                     <Link
                       key={link.href}
                       href={link.href}
+                      onClick={() => setMobileOpen(false)}
                       className={cn(
                         "rounded-xl px-3 py-2.5 text-[15px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
                         isActive(link.href) && "bg-secondary text-foreground",
@@ -383,6 +380,7 @@ export function Navbar() {
                   ))}
                   <Link
                     href="/assistant"
+                    onClick={() => setMobileOpen(false)}
                     className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-[15px] font-medium text-primary hover:bg-primary/8"
                   >
                     <Sparkles className="size-4" /> AI Assistant
@@ -402,7 +400,9 @@ export function Navbar() {
                       </div>
                     </div>
                     <Button
-                      render={<Link href={dashboardHref} />}
+                      render={
+                        <Link href={dashboardHref} onClick={() => setMobileOpen(false)} />
+                      }
                       variant="secondary"
                       className="h-10 w-full justify-start rounded-xl"
                     >
@@ -422,14 +422,14 @@ export function Navbar() {
                 ) : (
                   <div className="mt-auto grid grid-cols-2 gap-2">
                     <Button
-                      render={<Link href="/login" />}
+                      render={<Link href="/login" onClick={() => setMobileOpen(false)} />}
                       variant="outline"
                       className="h-11 rounded-full"
                     >
                       Login
                     </Button>
                     <Button
-                      render={<Link href="/register" />}
+                      render={<Link href="/register" onClick={() => setMobileOpen(false)} />}
                       className="h-11 rounded-full"
                     >
                       Register
