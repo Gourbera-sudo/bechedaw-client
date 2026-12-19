@@ -1,3 +1,19 @@
+# Repository instructions
+
+## Project shape
+- Next.js 16.5.3 App Router, React 19.3.1, TypeScript (strict), Tailwind CSS v4, ESLint 10 (`eslint-config-next` flat config). Single-package repo, no tests or CI.
+- App Router lives in `src/app/` (the README's `app/page.tsx` reference is stale). `@/*` resolves to `src/*` via `tsconfig.json` paths.
+- `src/app/layout.tsx` uses the generated global `LayoutProps<"/">` type; route types come from `.next/dev/types/` and `next-env.d.ts` is generated — do not edit either.
+
+## Commands
+- `npm run dev`, `npm run build`, `npm run start`, `npm run lint` (runs `eslint`; accepts paths, e.g. `npm run lint -- src/app/page.tsx`).
+- No `test` or `typecheck` script: run `npx tsc --noEmit` for typechecking. Verify with lint + `npx tsc --noEmit` when done.
+
+## Config gotchas
+- `next.config.ts` enables `cacheComponents: true` and `partialPrefetching: true`, which change caching and `<Link>` prefetching semantics. Read the matching guides in `node_modules/next/dist/docs/app/guides/` before touching data fetching, caching, or navigation.
+- Tailwind v4 uses CSS-first config in `src/app/globals.css` (`@import "tailwindcss"`, `@theme inline` tokens like `--color-background`, `--font-sans`) and a Turbopack loader rule for `*.css` in `next.config.ts`; there is no `tailwind.config.*`.
+- `experimental.agentFeedback` is enabled. `next dev` rewrites the `<!-- BEGIN/END:nextjs-* -->` blocks below in this file; keep them intact, add project guidance only outside the markers, and commit `AGENTS.md` with your changes.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
