@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/logo";
+import { ButtonLink } from "@/components/button-link";
 import { UserAvatar } from "@/components/user-avatar";
 import { useAuth, dashboardPathFor, displayName } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -159,14 +160,14 @@ export function Navbar() {
         </form>
 
         <div className="ml-auto flex items-center gap-2 md:ml-0">
-          <Button
-            render={<Link href="/assistant" />}
+          <ButtonLink
+            href="/assistant"
             variant="ghost"
             className="hidden h-10 rounded-full px-3 text-sm font-medium text-primary hover:bg-primary/8 lg:inline-flex"
           >
             <Sparkles className="size-4" />
             AI Assistant
-          </Button>
+          </ButtonLink>
 
           {isPending ? (
             <div className="h-10 w-24 animate-pulse rounded-full bg-secondary" />
@@ -317,20 +318,20 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <Button
-                render={<Link href="/login" />}
+              <ButtonLink
+                href="/login"
                 variant="ghost"
                 className="hidden h-10 rounded-full px-4 text-sm font-medium sm:inline-flex"
               >
                 Login
-              </Button>
-              <Button
-                render={<Link href="/register" />}
+              </ButtonLink>
+              <ButtonLink
+                href="/register"
                 className="hidden h-10 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 sm:inline-flex"
               >
                 <UserPlus className="size-4" />
                 Register
-              </Button>
+              </ButtonLink>
             </>
           )}
 
@@ -399,15 +400,14 @@ export function Navbar() {
                         <p className="truncate text-xs text-muted-foreground">{user.email}</p>
                       </div>
                     </div>
-                    <Button
-                      render={
-                        <Link href={dashboardHref} onClick={() => setMobileOpen(false)} />
-                      }
+                    <ButtonLink
+                      href={dashboardHref}
+                      onClick={() => setMobileOpen(false)}
                       variant="secondary"
                       className="h-10 w-full justify-start rounded-xl"
                     >
                       <LayoutDashboard className="size-4" /> Dashboard
-                    </Button>
+                    </ButtonLink>
                     <Button
                       variant="ghost"
                       className="h-10 w-full justify-start rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
@@ -421,19 +421,21 @@ export function Navbar() {
                   </div>
                 ) : (
                   <div className="mt-auto grid grid-cols-2 gap-2">
-                    <Button
-                      render={<Link href="/login" onClick={() => setMobileOpen(false)} />}
+                    <ButtonLink
+                      href="/login"
+                      onClick={() => setMobileOpen(false)}
                       variant="outline"
                       className="h-11 rounded-full"
                     >
                       Login
-                    </Button>
-                    <Button
-                      render={<Link href="/register" onClick={() => setMobileOpen(false)} />}
+                    </ButtonLink>
+                    <ButtonLink
+                      href="/register"
+                      onClick={() => setMobileOpen(false)}
                       className="h-11 rounded-full"
                     >
                       Register
-                    </Button>
+                    </ButtonLink>
                   </div>
                 )}
               </div>

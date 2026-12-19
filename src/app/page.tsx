@@ -20,7 +20,7 @@ import {
 import { SafeImage } from "@/components/safe-image";
 import { ListingCard, ListingCardSkeleton } from "@/components/listing-card";
 import { EmptyState, ErrorState } from "@/components/states";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/button-link";
 import { useApi } from "@/hooks/use-api";
 import type { Category, Listing, Pagination, Review } from "@/lib/types";
 
@@ -186,19 +186,19 @@ export default function HomePage() {
               sellers, moderated listings and secure payments.
             </p>
             <div className="flex flex-wrap items-center gap-3">
-              <Button
-                render={<Link href="/become-seller" />}
+              <ButtonLink
+                href="/become-seller"
                 className="h-12 rounded-full bg-brand-saffron px-6 text-[0.95rem] font-semibold text-brand-ink shadow-[0_14px_30px_-14px_oklch(0.65_0.14_70/80%)] hover:bg-brand-saffron/90"
               >
                 <Store className="size-4" /> Start Selling
-              </Button>
-              <Button
-                render={<Link href="/listings" />}
+              </ButtonLink>
+              <ButtonLink
+                href="/listings"
                 variant="outline"
                 className="h-12 rounded-full border-primary/25 bg-card px-6 text-[0.95rem] font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
               >
                 <Search className="size-4" /> Explore Listings
-              </Button>
+              </ButtonLink>
             </div>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2 text-sm text-muted-foreground">
               <span className="flex items-center gap-2">
@@ -285,13 +285,13 @@ export default function HomePage() {
                 community.
               </p>
             </div>
-            <Button
-              render={<Link href="/listings" />}
+            <ButtonLink
+              href="/listings"
               variant="outline"
               className="h-11 w-fit rounded-full border-primary/25 px-5 font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
             >
               View all listings <ArrowRight className="size-4" />
-            </Button>
+            </ButtonLink>
           </motion.div>
 
           <div className="mt-8">
@@ -309,9 +309,9 @@ export default function HomePage() {
                 title="No featured listings yet"
                 description="Our admin team is reviewing fresh listings. Check back soon or browse everything that's live."
                 action={
-                  <Button render={<Link href="/listings" />} className="h-10 rounded-full px-5">
+                  <ButtonLink href="/listings" className="h-10 rounded-full px-5">
                     Browse Listings
-                  </Button>
+                  </ButtonLink>
                 }
               />
             ) : (
@@ -402,13 +402,13 @@ export default function HomePage() {
                 From gadgets to furniture, find exactly what your home needs next.
               </p>
             </div>
-            <Button
-              render={<Link href="/categories" />}
+            <ButtonLink
+              href="/categories"
               variant="outline"
               className="h-11 w-fit rounded-full border-primary/25 px-5 font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
             >
               All categories <ArrowRight className="size-4" />
-            </Button>
+            </ButtonLink>
           </motion.div>
 
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -481,12 +481,12 @@ export default function HomePage() {
                   </p>
                 </div>
               </div>
-              <Button
-                render={<Link href="/assistant" />}
+              <ButtonLink
+                href="/assistant"
                 className="mt-4 h-10 w-full rounded-full bg-primary font-semibold"
               >
                 <Sparkles className="size-4" /> Try the AI Assistant
-              </Button>
+              </ButtonLink>
             </div>
           </motion.div>
 
@@ -607,19 +607,19 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <Button
-                  render={<Link href="/become-seller" />}
+                <ButtonLink
+                  href="/become-seller"
                   className="h-12 rounded-full bg-brand-saffron px-6 font-semibold text-brand-ink hover:bg-brand-saffron/90"
                 >
                   Start Selling <ArrowRight className="size-4" />
-                </Button>
-                <Button
-                  render={<Link href="/register" />}
+                </ButtonLink>
+                <ButtonLink
+                  href="/register"
                   variant="outline"
                   className="h-12 rounded-full border-white/25 bg-transparent px-6 font-semibold text-primary-foreground hover:bg-white/10 hover:text-primary-foreground"
                 >
                   Create Account
-                </Button>
+                </ButtonLink>
               </div>
             </div>
           </motion.div>

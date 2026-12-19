@@ -32,7 +32,7 @@ function XLogo({ className }: { className?: string }) {
   );
 }
 
-export function Footer() {
+export function Footer({ year }: { year: number }) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -179,7 +179,7 @@ export function Footer() {
 
       <div className="border-t border-white/10">
         <div className="page-shell flex flex-col items-center justify-between gap-2 py-5 text-xs text-[oklch(0.74_0.02_85)] sm:flex-row">
-          <p>© {new Date().getFullYear()} Bechedaw.com — All rights reserved.</p>
+          <p>© {year} Bechedaw.com — All rights reserved.</p>
           <p>Built for thoughtful, circular living across Bangladesh.</p>
         </div>
       </div>
