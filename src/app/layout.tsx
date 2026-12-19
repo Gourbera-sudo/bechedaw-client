@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -34,7 +35,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         <Providers>
-          <Navbar />
+          <Suspense
+            fallback={
+              <div className="h-16 border-b border-border/70 bg-background/85 lg:h-[4.5rem]" />
+            }
+          >
+            <Navbar />
+          </Suspense>
           <main className="flex-1">{children}</main>
           <SiteFooter />
         </Providers>
