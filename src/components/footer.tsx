@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { GrInstagram } from "react-icons/gr";
 
 const QUICK_LINKS = [
   { href: "/", label: "Home" },
@@ -85,9 +86,9 @@ export function Footer({ year }: { year: number }) {
               target="_blank"
               rel="noreferrer noopener"
               aria-label="Bechedaw on Instagram"
-              className="flex size-10 items-center justify-center rounded-full bg-white/8 text-[11px] font-semibold uppercase tracking-wide text-[oklch(0.95_0.015_85)] transition-colors hover:bg-brand-saffron hover:text-brand-ink"
+              className="flex size-10 items-center justify-center rounded-full bg-white/8 text-[11px] font-semibold tracking-wide text-[oklch(0.95_0.015_85)] transition-colors hover:bg-brand-saffron hover:text-brand-ink"
             >
-              IG
+              <GrInstagram />
             </a>
           </div>
         </div>
@@ -163,7 +164,7 @@ export function Footer({ year }: { year: number }) {
           <ul className="space-y-2 text-sm text-[oklch(0.82_0.02_85)]">
             <li className="flex items-center gap-2.5">
               <MapPin className="size-4 shrink-0 text-brand-saffron" />
-              Gulshan Avenue, Dhaka 1212, Bangladesh
+              College Street, Kolkata, West Bengal, India
             </li>
             <li className="flex items-center gap-2.5">
               <Mail className="size-4 shrink-0 text-brand-saffron" />
@@ -171,7 +172,7 @@ export function Footer({ year }: { year: number }) {
             </li>
             <li className="flex items-center gap-2.5">
               <Phone className="size-4 shrink-0 text-brand-saffron" />
-              +880 1700-000000
+              +91 8372895211
             </li>
           </ul>
         </div>
@@ -180,7 +181,7 @@ export function Footer({ year }: { year: number }) {
       <div className="border-t border-white/10">
         <div className="page-shell flex flex-col items-center justify-between gap-2 py-5 text-xs text-[oklch(0.74_0.02_85)] sm:flex-row">
           <p>© {year} Bechedaw.com — All rights reserved.</p>
-          <p>Built for thoughtful, circular living across Bangladesh.</p>
+          <p>Built for thoughtful, circular living across India.</p>
         </div>
       </div>
     </footer>
