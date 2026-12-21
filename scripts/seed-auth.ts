@@ -93,8 +93,9 @@ async function main() {
         },
       });
       console.log(`created ${account.email}`);
-    } catch (error: any) {
-      console.error(`failed  ${account.email}:`, error?.body?.message ?? error?.message ?? error);
+    } catch (error: unknown) {
+      const err = error as { body?: { message?: string }; message?: string };
+      console.error(`failed  ${account.email}:`, err?.body?.message ?? err?.message ?? error);
     }
   }
 

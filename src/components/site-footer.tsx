@@ -4,7 +4,6 @@ import { Footer } from "@/components/footer";
 
 async function FooterWithYear() {
   await io();
-  // eslint-disable-next-line react-hooks/purity -- resolved per request after io()
   const year = new Date().getFullYear();
   return <Footer year={year} />;
 }
