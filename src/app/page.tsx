@@ -8,6 +8,7 @@ import {
   Bot,
   Camera,
   CreditCard,
+  MapPin,
   PackageCheck,
   Quote,
   Search,
@@ -29,6 +30,8 @@ const HERO_IMAGES = {
   sofa: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=600&q=80",
   bike: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=600&q=80",
 };
+
+const FEATURED_CITIES = ["Kolkata", "Mumbai", "Bengaluru", "Jaipur", "Pune"];
 
 const STEPS = [
   {
@@ -281,9 +284,20 @@ export default function HomePage() {
               <span className="eyebrow">Handpicked for you</span>
               <h2 className="display-title">Featured finds</h2>
               <p className="max-w-xl text-muted-foreground">
-                Fresh, admin-approved pre-loved goods from verified sellers across the
-                community.
+                Fresh, admin-approved pre-loved goods from verified sellers across India —
+                from Kolkata and Mumbai to Bengaluru and beyond.
               </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {FEATURED_CITIES.map((city) => (
+                  <Link
+                    key={city}
+                    href={`/listings?location=${encodeURIComponent(city)}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-card px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                  >
+                    <MapPin className="size-3.5" /> {city}
+                  </Link>
+                ))}
+              </div>
             </div>
             <ButtonLink
               href="/listings"
