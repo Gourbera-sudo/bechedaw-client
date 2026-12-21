@@ -56,7 +56,7 @@ export function AuthShell({
             </h2>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-primary-foreground/80">
               Join a community marketplace built on verified sellers, moderated listings
-              and honest reviews across Bangladesh.
+              and honest reviews across India.
             </p>
           </div>
 

@@ -30,7 +30,7 @@ const SECTIONS = [
     id: "listings",
     title: "3. Listings and moderation",
     body: [
-      "Sellers are solely responsible for the accuracy of their listings, including descriptions, photographs, pricing, condition and location. Prohibited items include stolen goods, counterfeit products, weapons, illegal substances, and anything that violates Bangladeshi law.",
+      "Sellers are solely responsible for the accuracy of their listings, including descriptions, photographs, pricing, condition and location. Prohibited items include stolen goods, counterfeit products, weapons, illegal substances, and anything that violates Indian law.",
       "Every new or edited listing is reviewed by an administrator before it becomes publicly visible. Bechedaw may approve, reject, feature or remove any listing at its discretion.",
     ],
   },

@@ -157,7 +157,7 @@ export default function HomePage() {
             className="space-y-6"
           >
             <span className="eyebrow">
-              <Sparkles className="size-3.5" /> Bangladesh&apos;s community marketplace
+              <Sparkles className="size-3.5" /> India&apos;s community marketplace
             </span>
             <h1 className="font-heading text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-6xl lg:text-[4.1rem]">
               Give great things a{" "}
@@ -231,7 +231,7 @@ export default function HomePage() {
               </div>
               <div className="col-span-3 row-span-2 flex flex-col justify-center rounded-[1.5rem] bg-primary p-5 text-primary-foreground shadow-[0_18px_40px_-24px_oklch(0.3_0.06_168/70%)] sm:p-6">
                 <p className="font-heading text-3xl font-semibold text-brand-saffron sm:text-4xl">
-                  ৳ Fair deals
+                  ₹ Fair deals
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-primary-foreground/80">
                   Honest prices from real neighbours, with reviews you can trust.
@@ -603,7 +603,7 @@ export default function HomePage() {
                 </h2>
                 <p className="text-sm leading-relaxed text-primary-foreground/80 sm:text-base">
                   Apply to become a verified seller, list your items in minutes, and
-                  reach buyers across Bangladesh.
+                  reach buyers across India.
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">

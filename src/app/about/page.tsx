@@ -15,7 +15,7 @@ import { SafeImage } from "@/components/safe-image";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn how Bechedaw.com is building a trusted, community-first marketplace for pre-owned goods across Bangladesh.",
+    "Learn how Bechedaw.com is building a trusted, community-first marketplace for pre-owned goods across India.",
 };
 
 const VALUES = [
@@ -127,7 +127,7 @@ export default function AboutPage() {
               />
             </div>
             <div className="flex h-44 flex-col justify-center rounded-[1.5rem] bg-primary p-5 text-primary-foreground shadow-lg">
-              <p className="font-heading text-4xl font-semibold text-brand-saffron">৳</p>
+              <p className="font-heading text-4xl font-semibold text-brand-saffron">₹</p>
               <p className="mt-2 text-sm font-medium leading-snug">
                 Fair, transparent prices set by real sellers.
               </p>
@@ -168,8 +168,8 @@ export default function AboutPage() {
               safe and even enjoyable.
             </p>
             <p className="text-muted-foreground">
-              We&apos;re built for Bangladesh — prices in taka, neighbourhoods from Dhaka
-              to Chattogram and Sylhet, and a support team that understands the local
+              We&apos;re built for India — prices in rupees, neighbourhoods from Kolkata
+              to Mumbai and Bengaluru, and a support team that understands the local
               way of doing business.
             </p>
           </div>

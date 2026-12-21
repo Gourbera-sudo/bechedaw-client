@@ -13,7 +13,7 @@ const CONTACT_CARDS = [
   {
     icon: MapPin,
     title: "Visit our office",
-    lines: ["Gulshan Avenue, Dhaka 1212", "Bangladesh"],
+    lines: ["College Street, Kolkata 700073", "West Bengal, India"],
   },
   {
     icon: Mail,
@@ -23,7 +23,7 @@ const CONTACT_CARDS = [
   {
     icon: Phone,
     title: "Call us",
-    lines: ["+880 1700-000000", "Sat–Thu, 9am–6pm"],
+    lines: ["+91 83728 95211", "Mon–Sat, 10am–6pm"],
   },
   {
     icon: Clock,

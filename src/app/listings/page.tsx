@@ -194,7 +194,7 @@ function FilterForm({
 
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Price range (৳)
+          Price range (₹)
         </p>
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
@@ -240,7 +240,7 @@ function FilterForm({
             id="filter-location"
             value={draft.location}
             onChange={(event) => set("location", event.target.value)}
-            placeholder="Dhaka, Chattogram…"
+            placeholder="Kolkata, Mumbai…"
             className="h-11 rounded-xl bg-card pl-9"
           />
         </div>

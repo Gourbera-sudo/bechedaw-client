@@ -68,7 +68,12 @@ interface RequestOptions extends Omit<RequestInit, "body"> {
   auth?: boolean;
 }
 
-export async function apiFetch<T = any>(
+interface ErrorPayload {
+  message?: string;
+  details?: { path?: string; message: string }[];
+}
+
+export async function apiFetch<T = unknown>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
@@ -90,9 +95,9 @@ export async function apiFetch<T = any>(
       cache: rest.cache ?? "no-store",
     });
 
-    let payload: any = null;
+    let payload: ErrorPayload | null = null;
     try {
-      payload = await res.json();
+      payload = (await res.json()) as ErrorPayload;
     } catch {
       payload = null;
     }
@@ -119,7 +124,7 @@ export async function apiFetch<T = any>(
 }
 
 export function formatPrice(amount: number): string {
-  return `৳${Number(amount ?? 0).toLocaleString("en-BD")}`;
+  return `₹${Number(amount ?? 0).toLocaleString("en-IN")}`;
 }
 
 export function formatDate(value?: string | Date | null): string {

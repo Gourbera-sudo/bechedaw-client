@@ -128,7 +128,7 @@ function RegisterView() {
         return setFormError("Tell us a little more about what you plan to sell (at least 10 characters).");
       }
       if (nidOrDocument.trim().length < 3) {
-        return setFormError("Please provide your NID or trade licence number.");
+        return setFormError("Please provide your Aadhaar/PAN or trade licence number.");
       }
     }
     if (!agreed) {
@@ -200,7 +200,7 @@ function RegisterView() {
     <AuthShell
       eyebrow="Join the community"
       title="Create your Bechedaw account"
-      description="Choose how you'd like to start — buy great pre-loved things, or open a seller account to reach buyers across Bangladesh."
+      description="Choose how you'd like to start — buy great pre-loved things, or open a seller account to reach buyers across India."
     >
       <form onSubmit={submit} noValidate className="space-y-5">
         {formError && (
@@ -457,7 +457,7 @@ function RegisterView() {
                 id="register-business"
                 value={businessName}
                 onChange={(event) => setBusinessName(event.target.value)}
-                placeholder="e.g. Dhaka Gadget Hub"
+                placeholder="e.g. Kolkata Gadget Hub"
                 className="h-11 rounded-xl bg-background"
               />
             </div>
@@ -473,12 +473,12 @@ function RegisterView() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="register-nid">NID or trade licence number</Label>
+              <Label htmlFor="register-nid">Aadhaar/PAN or trade licence number</Label>
               <Input
                 id="register-nid"
                 value={nidOrDocument}
                 onChange={(event) => setNidOrDocument(event.target.value)}
-                placeholder="e.g. NID 1990123456789"
+                placeholder="e.g. PAN ABCDE1234F"
                 className="h-11 rounded-xl bg-background"
               />
             </div>

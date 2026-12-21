@@ -46,7 +46,7 @@ export default function CategoriesPage() {
           <h1 className="display-title mt-3 max-w-3xl">Find your next treasure by category</h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
             From electronics and fashion to furniture and home appliances, explore
-            curated collections of pre-owned goods from verified sellers across Bangladesh.
+            curated collections of pre-owned goods from verified sellers across India.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <ButtonLink
