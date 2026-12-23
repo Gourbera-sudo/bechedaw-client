@@ -16,7 +16,6 @@ import {
   MapPin,
   Package,
   RefreshCw,
-  Send,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
