@@ -38,6 +38,7 @@ const EMPTY_LISTINGS: ListingsResponse = {
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
   { value: "price_asc", label: "Price: low to high" },
   { value: "price_desc", label: "Price: high to low" },
   { value: "popular", label: "Most popular" },
@@ -62,7 +63,10 @@ function CategoryDetailView() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const sort = searchParams.get("sort") ?? "newest";
+  const sortParam = searchParams.get("sort");
+  const sort = SORT_OPTIONS.some((option) => option.value === sortParam)
+    ? (sortParam as string)
+    : "newest";
   const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
 
   const {
@@ -72,8 +76,12 @@ function CategoryDetailView() {
     reload: reloadCategory,
   } = useApi<Category | null>(id ? `/api/categories/${id}` : null, null);
 
-  const query = new URLSearchParams({ category: id, page: String(page), limit: "9" });
-  if (sort !== "newest") query.set("sort", sort);
+  const query = new URLSearchParams({
+    category: id,
+    sort,
+    page: String(page),
+    limit: "9",
+  });
   const {
     data: listingsData,
     loading: listingsLoading,

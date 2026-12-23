@@ -325,7 +325,10 @@ function BrowseListings() {
   const minPrice = searchParams.get("minPrice") ?? "";
   const maxPrice = searchParams.get("maxPrice") ?? "";
   const location = searchParams.get("location") ?? "";
-  const sort = searchParams.get("sort") ?? "newest";
+  const sortParam = searchParams.get("sort");
+  const sort = SORT_OPTIONS.some((option) => option.value === sortParam)
+    ? (sortParam as string)
+    : "newest";
   const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
 
   const { data: categories } = useApi<Category[]>("/api/categories", []);
@@ -337,7 +340,7 @@ function BrowseListings() {
   if (minPrice) apiParams.set("minPrice", minPrice);
   if (maxPrice) apiParams.set("maxPrice", maxPrice);
   if (location) apiParams.set("location", location);
-  if (sort && sort !== "newest") apiParams.set("sort", sort);
+  apiParams.set("sort", sort);
   apiParams.set("page", String(page));
   apiParams.set("limit", String(PAGE_SIZE));
   const apiPath = `/api/listings?${apiParams.toString()}`;

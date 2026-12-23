@@ -14,7 +14,9 @@ import {
   Settings,
   Sparkles,
   Store,
+  Trash2,
   UserPlus,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Logo } from "@/components/logo";
@@ -102,6 +104,26 @@ export function Navbar() {
     }
   };
 
+  const clearNotification = async (item: NotificationItem) => {
+    try {
+      await apiFetch(`/api/notifications/${item.id}`, { method: "DELETE", auth: true });
+      setNotifications((items) => items.filter((n) => n.id !== item.id));
+      if (!item.read) setUnreadCount((count) => Math.max(0, count - 1));
+    } catch {
+      toast.error("Could not clear notification");
+    }
+  };
+
+  const clearAllNotifications = async () => {
+    try {
+      await apiFetch("/api/notifications", { method: "DELETE", auth: true });
+      setNotifications([]);
+      setUnreadCount(0);
+    } catch {
+      toast.error("Could not clear notifications");
+    }
+  };
+
   const openNotification = async (item: NotificationItem) => {
     if (!item.read) {
       try {
@@ -126,7 +148,12 @@ export function Navbar() {
     : user?.role === "seller"
       ? "/dashboard/seller/profile"
       : "/dashboard/user/profile";
-  const ordersHref = user?.role === "seller" ? "/dashboard/seller/purchases" : "/dashboard/user/orders";
+  const ordersHref =
+    user?.role === "seller"
+      ? "/dashboard/seller/purchases"
+      : user?.role === "admin"
+        ? "/dashboard/admin/orders"
+        : "/dashboard/user/orders";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70">
@@ -192,17 +219,28 @@ export function Navbar() {
                   )}
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-80 rounded-xl p-2">
-                  <div className="flex items-center justify-between px-2 py-1.5">
+                  <div className="flex items-center justify-between gap-2 px-2 py-1.5">
                     <p className="font-heading text-sm font-semibold">Notifications</p>
-                    {unreadCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={markAllRead}
-                        className="text-xs font-medium text-primary hover:underline"
-                      >
-                        Mark all read
-                      </button>
-                    )}
+                    <div className="flex items-center gap-3">
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={markAllRead}
+                          className="text-xs font-medium text-primary hover:underline"
+                        >
+                          Mark all read
+                        </button>
+                      )}
+                      {notifications.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => void clearAllNotifications()}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-destructive hover:underline"
+                        >
+                          <Trash2 className="size-3.5" /> Clear all
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <DropdownMenuSeparator />
                   <div className="max-h-80 overflow-y-auto">
@@ -211,29 +249,45 @@ export function Navbar() {
                         You&apos;re all caught up.
                       </p>
                     ) : (
-                      notifications.slice(0, 8).map((item) => (
-                        <button
+                      notifications.map((item) => (
+                        <div
                           key={item.id}
-                          type="button"
-                          onClick={() => openNotification(item)}
                           className={cn(
-                            "flex w-full flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-secondary",
+                            "group flex items-stretch rounded-lg transition-colors hover:bg-secondary",
                             !item.read && "bg-accent/45",
                           )}
                         >
-                          <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                            {!item.read && (
-                              <span className="size-1.5 shrink-0 rounded-full bg-primary" />
-                            )}
-                            {item.title}
-                          </span>
-                          <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
-                            {item.message}
-                          </span>
-                          <span className="text-[11px] text-muted-foreground/80">
-                            {formatDate(item.createdAt)}
-                          </span>
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => openNotification(item)}
+                            className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg px-2.5 py-2 text-left"
+                          >
+                            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+                              {!item.read && (
+                                <span className="size-1.5 shrink-0 rounded-full bg-primary" />
+                              )}
+                              {item.title}
+                            </span>
+                            <span className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                              {item.message}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground/80">
+                              {formatDate(item.createdAt)}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              void clearNotification(item);
+                            }}
+                            aria-label={`Clear notification: ${item.title}`}
+                            title="Clear notification"
+                            className="flex w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <X className="size-3.5" />
+                          </button>
+                        </div>
                       ))
                     )}
                   </div>

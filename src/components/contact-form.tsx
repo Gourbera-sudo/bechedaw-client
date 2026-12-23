@@ -73,7 +73,7 @@ export function ContactForm() {
             id="contact-name"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Ayesha Rahman"
+            placeholder="Full Name"
             aria-invalid={Boolean(errors.name)}
             className="h-11 rounded-xl bg-background"
           />

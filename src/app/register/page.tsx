@@ -188,7 +188,8 @@ function RegisterView() {
               : "Your buyer account is ready. Start exploring pre-loved finds.",
         },
       );
-      router.push(accountType === "sell" ? "/dashboard/seller" : "/dashboard/user");
+      router.push("/");
+      router.refresh();
     } catch {
       setFormError("We couldn't reach the server. Please try again in a moment.");
     } finally {
@@ -277,7 +278,6 @@ function RegisterView() {
                 id="register-name"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                autoComplete="name"
                 placeholder="Your Full Name"
                 className="h-11 rounded-xl bg-background pl-10"
               />
@@ -293,7 +293,7 @@ function RegisterView() {
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                autoComplete="email"
+                
                 placeholder="you@example.com"
                 className="h-11 rounded-xl bg-background pl-10"
               />

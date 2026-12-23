@@ -10,7 +10,6 @@ import {
   CreditCard,
   MapPin,
   PackageCheck,
-  Quote,
   Search,
   ShieldCheck,
   Sparkles,
@@ -23,7 +22,7 @@ import { ListingCard, ListingCardSkeleton } from "@/components/listing-card";
 import { EmptyState, ErrorState } from "@/components/states";
 import { ButtonLink } from "@/components/button-link";
 import { useApi } from "@/hooks/use-api";
-import type { Category, Listing, Pagination, Review } from "@/lib/types";
+import type { Category, Listing, Pagination } from "@/lib/types";
 
 const HERO_IMAGES = {
   main: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80",
@@ -109,11 +108,13 @@ interface FeaturedResponse {
   pagination: Pagination;
 }
 
+const FEATURED_LIMIT = 8;
+
 const EMPTY_FEATURED: FeaturedResponse = {
   items: [],
   pagination: {
     page: 1,
-    limit: 8,
+    limit: FEATURED_LIMIT,
     total: 0,
     totalPages: 0,
     hasNextPage: false,
@@ -128,17 +129,31 @@ export default function HomePage() {
     error: featuredError,
     reload: reloadFeatured,
   } = useApi<FeaturedResponse>(
-    "/api/listings?featured=true&limit=8&sort=popular",
+    `/api/listings?featured=true&limit=${FEATURED_LIMIT}&sort=popular`,
     EMPTY_FEATURED,
   );
-  const featured = featuredData.items;
+  // Top up the featured row with popular approved listings when fewer than the
+  // target number of listings are flagged as featured.
+  const {
+    data: popularData,
+    loading: popularLoading,
+    reload: reloadPopular,
+  } = useApi<FeaturedResponse>(
+    `/api/listings?limit=${FEATURED_LIMIT * 2}&sort=popular`,
+    EMPTY_FEATURED,
+  );
+  const featuredIds = new Set(featuredData.items.map((listing) => listing.id));
+  const featured = [
+    ...featuredData.items,
+    ...popularData.items.filter((listing) => !featuredIds.has(listing.id)),
+  ].slice(0, FEATURED_LIMIT);
   const featuredPagination = featuredData.pagination;
+  const featuredFeedLoading = featuredLoading || popularLoading;
 
   const { data: categories, loading: categoriesLoading } = useApi<Category[]>(
     "/api/categories",
     [],
   );
-  const { data: testimonials } = useApi<Review[]>("/api/reviews/testimonials", []);
 
   return (
     <>
@@ -309,14 +324,20 @@ export default function HomePage() {
           </motion.div>
 
           <div className="mt-8">
-            {featuredLoading ? (
+            {featuredFeedLoading ? (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {Array.from({ length: 8 }).map((_, index) => (
+                {Array.from({ length: FEATURED_LIMIT }).map((_, index) => (
                   <ListingCardSkeleton key={index} />
                 ))}
               </div>
             ) : featuredError ? (
-              <ErrorState message={featuredError} onRetry={reloadFeatured} />
+              <ErrorState
+                message={featuredError}
+                onRetry={() => {
+                  reloadFeatured();
+                  reloadPopular();
+                }}
+              />
             ) : featured.length === 0 ? (
               <EmptyState
                 icon={Store}
@@ -331,7 +352,7 @@ export default function HomePage() {
             ) : (
               <>
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {featured.slice(0, 8).map((listing, index) => (
+                  {featured.slice(0, FEATURED_LIMIT).map((listing, index) => (
                     <motion.div
                       key={listing.id}
                       initial={{ opacity: 0, y: 18 }}
@@ -344,9 +365,9 @@ export default function HomePage() {
                     </motion.div>
                   ))}
                 </div>
-                {featuredPagination && featuredPagination.total > 8 && (
+                {featuredPagination && featuredPagination.total > FEATURED_LIMIT && (
                   <p className="mt-6 text-center text-sm text-muted-foreground">
-                    Showing 8 of {featuredPagination.total} featured listings —{" "}
+                    Showing {FEATURED_LIMIT} of {featuredPagination.total} featured listings —{" "}
                     <Link href="/listings" className="font-semibold text-primary hover:underline">
                       see them all
                     </Link>
@@ -530,66 +551,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ---------------- Testimonials ---------------- */}
-      {testimonials.length > 0 && (
-        <section className="section-space bg-card/45">
-          <div className="page-shell">
-            <motion.div {...fadeUp} className="mx-auto max-w-2xl text-center">
-              <span className="eyebrow">From the community</span>
-              <h2 className="display-title mt-3">Neighbours who trusted the process</h2>
-              <p className="mt-3 text-muted-foreground">
-                Real reviews left by buyers after their orders were delivered.
-              </p>
-            </motion.div>
-
-            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {testimonials.slice(0, 6).map((review, index) => (
-                <motion.figure
-                  key={review.id}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.4, delay: (index % 3) * 0.07 }}
-                  className="flex h-full flex-col gap-4 rounded-2xl border border-border/80 bg-card p-6 shadow-sm"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1">
-                      {Array.from({ length: 5 }).map((_, starIndex) => (
-                        <Star
-                          key={starIndex}
-                          className={
-                            "size-4 " +
-                            (starIndex < review.rating
-                              ? "fill-brand-saffron text-brand-saffron"
-                              : "text-border")
-                          }
-                        />
-                      ))}
-                    </div>
-                    <Quote className="size-5 text-primary/20" />
-                  </div>
-                  <blockquote className="flex-1 text-sm leading-relaxed text-foreground/90">
-                    &ldquo;{review.comment}&rdquo;
-                  </blockquote>
-                  <figcaption className="flex items-center justify-between gap-3 border-t border-border/70 pt-4">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">
-                        {review.reviewer?.name ?? "Verified buyer"}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {review.listing?.title ?? "Bechedaw purchase"}
-                      </p>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-primary/8 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
-                      Delivered
-                    </span>
-                  </figcaption>
-                </motion.figure>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* ---------------- CTA ---------------- */}
       <section className="pb-16 pt-4 sm:pb-24">

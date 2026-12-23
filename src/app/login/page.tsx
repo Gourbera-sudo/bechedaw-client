@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, KeyRound, Loader2, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { AuthShell } from "@/components/auth-shell";
-import { dashboardPathFor, useAuth } from "@/components/auth-provider";
+import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -79,7 +79,6 @@ function LoginView() {
         return;
       }
       clearTokenCache();
-      let destination = next;
       let firstName = "there";
       try {
         const profile = await apiFetch<{ success: boolean; data: AppUser }>("/api/users/me", {
@@ -90,13 +89,13 @@ function LoginView() {
           setFormError("This account has been banned. Please contact support.");
           return;
         }
-        if (!destination) destination = dashboardPathFor(profile.data);
       } catch {
-        if (!destination) destination = "/";
+        // Profile is optional here; auth succeeded so continue to the home page.
       }
       await refresh();
       toast.success(`Welcome back, ${firstName}!`);
-      router.push(destination ?? "/");
+      router.push(next ?? "/");
+      router.refresh();
     } catch {
       setFormError("We couldn't reach the server. Please try again in a moment.");
     } finally {
@@ -127,7 +126,7 @@ function LoginView() {
             <Input
               id="login-email"
               type="email"
-              autoComplete="email"
+              
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="you@example.com"
@@ -151,7 +150,7 @@ function LoginView() {
             <Input
               id="login-password"
               type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
+              
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Enter your password"

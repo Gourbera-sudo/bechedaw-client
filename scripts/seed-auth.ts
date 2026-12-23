@@ -23,11 +23,17 @@ function loadEnv() {
   }
 }
 
+const ADMIN_EMAIL = "admin@bechedaw.com";
+
+function adminPassword(): string {
+  return process.env.ADMIN_PASSWORD?.trim() || "Admin@123";
+}
+
 const SEED_ACCOUNTS = [
   {
     name: "Bechedaw Admin",
-    email: "admin@bechedaw.com",
-    password: "Admin@123",
+    email: ADMIN_EMAIL,
+    password: "", // resolved from ADMIN_PASSWORD at runtime
     role: "user" as const,
     phone: "01700000001",
     address: "Bechedaw HQ, Gulshan, Dhaka",
@@ -82,11 +88,12 @@ async function main() {
       continue;
     }
     try {
+      const password = account.email === ADMIN_EMAIL ? adminPassword() : account.password;
       await auth.api.signUpEmail({
         body: {
           name: account.name,
           email: account.email,
-          password: account.password,
+          password,
           role: account.role,
           phone: account.phone,
           address: account.address,

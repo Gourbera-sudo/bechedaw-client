@@ -95,6 +95,7 @@ export interface Order {
   shippingAddress: string;
   createdAt: string;
   updatedAt: string;
+  listingTitle?: string;
   listing: {
     id: string;
     title: string;
