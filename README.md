@@ -14,7 +14,7 @@ Next.js App Router frontend for **Bechedaw.com**, a community marketplace for bu
 
 ```bash
 npm install
-cp .env.example .env.local
+# create a .env file with the variables listed below
 npm run seed:auth   # create demo auth users (admin, buyer, sellers)
 npm run dev
 ```
@@ -46,7 +46,7 @@ Open `http://localhost:3000`. Start `bechedaw-server` and run its `npm run seed`
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Optional Stripe publishable key (hosted Checkout redirects do not require it) |
 | `NEXT_PUBLIC_SITE_URL` | Public site URL used for `robots.txt` and `sitemap.xml` |
 
-Never commit real secrets — `.env.local` is gitignored and `.env.example` only holds placeholders.
+Never commit real secrets — `.env` is gitignored; keep production values in your deployment environment.
 
 ## Demo accounts
 
