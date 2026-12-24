@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  Banknote,
   CalendarDays,
   CreditCard,
   MapPin,
@@ -241,16 +242,29 @@ export function OrderDetail({
           image: order.buyer?.profileImage ?? null,
         };
 
+  const isCod = order.paymentMethod === "cod" || order.payment?.method === "cod";
+  const paymentMethodLabel = isCod
+    ? "Cash on Delivery"
+    : order.payment?.method === "sandbox"
+      ? "Online card payment (sandbox)"
+      : order.payment?.method === "stripe"
+        ? "Online card payment (Stripe)"
+        : "Online card payment";
+
   const canPay =
     role === "buyer" &&
+    !isCod &&
     order.status === "pending" &&
     (order.paymentStatus === "unpaid" || order.paymentStatus === "failed");
-  const canCancel = role === "buyer" && order.status === "pending";
+  const canCancel =
+    role === "buyer" &&
+    (order.status === "pending" ||
+      (isCod && order.status === "confirmed" && order.paymentStatus !== "paid"));
   const canDeliver = role === "buyer" && order.status === "shipped";
   const canShip =
     role === "seller" &&
     order.status === "confirmed" &&
-    order.paymentStatus === "paid";
+    (order.paymentStatus === "paid" || isCod);
   const canReview =
     role === "buyer" && order.status === "delivered" && !order.review;
 
@@ -276,6 +290,11 @@ export function OrderDetail({
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge value={order.status} />
             <StatusBadge value={order.paymentStatus} />
+            {isCod && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <Banknote className="size-3.5" /> Cash on Delivery
+              </span>
+            )}
             <span className="text-xs text-muted-foreground">
               Placed {formatDate(order.createdAt)}
             </span>
@@ -334,6 +353,16 @@ export function OrderDetail({
                   {order.shippingAddress}
                 </span>
               </InfoRow>
+              <InfoRow label="Payment method">
+                <span className="inline-flex items-center gap-1.5">
+                  {isCod ? (
+                    <Banknote className="size-3.5 text-muted-foreground" />
+                  ) : (
+                    <CreditCard className="size-3.5 text-muted-foreground" />
+                  )}
+                  {paymentMethodLabel}
+                </span>
+              </InfoRow>
               <InfoRow label="Order placed">
                 <span className="inline-flex items-center gap-1.5">
                   <CalendarDays className="size-3.5 text-muted-foreground" />
@@ -342,6 +371,23 @@ export function OrderDetail({
               </InfoRow>
               <InfoRow label="Last updated">{formatDateTime(order.updatedAt)}</InfoRow>
             </dl>
+
+            {isCod &&
+              order.paymentStatus !== "paid" &&
+              order.status !== "cancelled" &&
+              order.status !== "refunded" && (
+                <p className="mt-4 flex items-start gap-2 rounded-xl bg-brand-saffron/15 px-3 py-2.5 text-xs leading-relaxed text-foreground">
+                  <Banknote className="mt-0.5 size-3.5 shrink-0 text-primary" />
+                  <span>
+                    Cash on Delivery: pay{" "}
+                    <span className="font-semibold">
+                      {formatPrice(order.amount)}
+                    </span>{" "}
+                    in cash when your item is delivered. The payment is marked paid
+                    once delivery is confirmed.
+                  </span>
+                </p>
+              )}
           </section>
 
           {order.payment && (
@@ -354,7 +400,7 @@ export function OrderDetail({
                   <span className="break-all font-mono text-xs">{order.payment.transactionId}</span>
                 </InfoRow>
                 <InfoRow label="Method">
-                  <span className="capitalize">{order.payment.method}</span>
+                  <span>{paymentMethodLabel}</span>
                 </InfoRow>
                 <InfoRow label="Amount">{formatPrice(order.payment.amount)}</InfoRow>
                 <InfoRow label="Status">
@@ -420,8 +466,12 @@ export function OrderDetail({
             </div>
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
               {role === "buyer"
-                ? "All communication and payments for this order stay on Bechedaw for your safety."
-                : "Orders are paid through Bechedaw's verified payment gateway before shipping."}
+                ? isCod
+                  ? "Keep the exact cash amount ready when your item arrives. Only mark the order delivered after paying."
+                  : "All communication and payments for this order stay on Bechedaw for your safety."
+                : isCod
+                  ? "This is a Cash on Delivery order. Ship it and collect the cash amount when the order is delivered."
+                  : "Orders are paid through Bechedaw's verified payment gateway before shipping."}
             </p>
           </section>
 
@@ -440,13 +490,22 @@ export function OrderDetail({
                 </ButtonLink>
               )}
               {canDeliver && (
-                <Button
-                  className="h-11 w-full rounded-full font-semibold"
-                  disabled={busy}
-                  onClick={() => void act("deliver")}
-                >
-                  <Truck className="size-4" /> Mark as delivered
-                </Button>
+                <>
+                  <Button
+                    className="h-11 w-full rounded-full font-semibold"
+                    disabled={busy}
+                    onClick={() => void act("deliver")}
+                  >
+                    <Truck className="size-4" /> Mark as delivered
+                  </Button>
+                  {isCod && order.paymentStatus !== "paid" && (
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      Only confirm delivery after you have paid the cash amount.
+                      Delivery confirmation marks the cash on delivery payment as
+                      collected.
+                    </p>
+                  )}
+                </>
               )}
               {canShip && (
                 <Button

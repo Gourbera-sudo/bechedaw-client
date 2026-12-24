@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   BadgeCheck,
+  Banknote,
   Check,
   CheckCircle2,
   Clock,
@@ -67,42 +68,80 @@ function SuccessView() {
     : ordersHref;
 
   const title = order?.listing?.title ?? order?.listingTitle ?? "Your order";
-  const isPaid = order ? order.paymentStatus === "paid" : true;
   const payment = order?.payment;
+  const isCod = Boolean(
+    order && (order.paymentMethod === "cod" || payment?.method === "cod"),
+  );
+  const isPaid = order ? order.paymentStatus === "paid" : true;
   const status = order?.status ?? "confirmed";
 
-  const timeline = [
-    {
-      label: "Payment received",
-      hint: "Verified securely by Bechedaw",
-      done: true,
-      current: false,
-    },
-    {
-      label: "Order confirmed",
-      hint: "Seller has been notified to pack your item",
-      done: true,
-      current: false,
-    },
-    {
-      label: "Shipped by seller",
-      hint:
-        status === "shipped" || status === "delivered"
-          ? "Your item is on its way"
-          : "You'll get a notification once it's dispatched",
-      done: status === "shipped" || status === "delivered",
-      current: status === "confirmed",
-    },
-    {
-      label: "Delivered & reviewed",
-      hint:
-        status === "delivered"
-          ? "Marked delivered — leave a review from your order"
-          : "Confirm delivery, then share your review",
-      done: status === "delivered",
-      current: status === "shipped",
-    },
-  ];
+  const timeline = isCod
+    ? [
+        {
+          label: "Cash on Delivery order placed",
+          hint: "Your order is confirmed — no online payment needed now",
+          done: true,
+          current: false,
+        },
+        {
+          label: "Order confirmed",
+          hint: "Seller has been notified to pack your item",
+          done: true,
+          current: false,
+        },
+        {
+          label: "Shipped by seller",
+          hint:
+            status === "shipped" || status === "delivered"
+              ? "Your item is on its way"
+              : "You'll get a notification once it's dispatched",
+          done: status === "shipped" || status === "delivered",
+          current: status === "confirmed",
+        },
+        {
+          label: "Pay cash & receive",
+          hint:
+            status === "delivered"
+              ? "Delivered and cash payment collected — leave a review from your order"
+              : order
+                ? `Pay ${formatPrice(order.amount)} in cash when your item arrives`
+                : "Pay in cash when your item arrives",
+          done: status === "delivered",
+          current: status === "shipped",
+        },
+      ]
+    : [
+        {
+          label: "Payment received",
+          hint: "Verified securely by Bechedaw",
+          done: true,
+          current: false,
+        },
+        {
+          label: "Order confirmed",
+          hint: "Seller has been notified to pack your item",
+          done: true,
+          current: false,
+        },
+        {
+          label: "Shipped by seller",
+          hint:
+            status === "shipped" || status === "delivered"
+              ? "Your item is on its way"
+              : "You'll get a notification once it's dispatched",
+          done: status === "shipped" || status === "delivered",
+          current: status === "confirmed",
+        },
+        {
+          label: "Delivered & reviewed",
+          hint:
+            status === "delivered"
+              ? "Marked delivered — leave a review from your order"
+              : "Confirm delivery, then share your review",
+          done: status === "delivered",
+          current: status === "shipped",
+        },
+      ];
 
   return (
     <div className="relative overflow-hidden">
@@ -124,20 +163,42 @@ function SuccessView() {
                 <span className="absolute inset-0 animate-pulse rounded-full bg-emerald-500/15" />
                 <span className="absolute inset-2 rounded-full bg-emerald-500/20" />
                 <span className="relative flex size-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg">
-                  <Check className="size-8" strokeWidth={3} />
+                  {isCod ? (
+                    <Banknote className="size-8" strokeWidth={2.5} />
+                  ) : (
+                    <Check className="size-8" strokeWidth={3} />
+                  )}
                 </span>
               </div>
 
               <span className="eyebrow mt-6">
-                <ShieldCheck className="size-3.5" /> Payment verified
+                {isCod ? (
+                  <>
+                    <Banknote className="size-3.5" /> Cash on Delivery order
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="size-3.5" /> Payment verified
+                  </>
+                )}
               </span>
               <h1 className="display-title mt-3 text-3xl sm:text-4xl">
-                {isPaid ? "Payment successful!" : "Thanks for your order!"}
+                {isCod
+                  ? isPaid
+                    ? "Order delivered & paid!"
+                    : "Cash on delivery order confirmed!"
+                  : isPaid
+                    ? "Payment successful!"
+                    : "Thanks for your order!"}
               </h1>
               <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {isPaid
-                  ? "Your payment was verified on our server and your order is now confirmed. The seller has been notified and will prepare your item for shipping."
-                  : "We're waiting for the payment confirmation from the gateway. This page updates as soon as the server verifies it."}
+                {isCod
+                  ? isPaid
+                    ? "Your order was delivered and the cash on delivery payment has been collected. Thanks for shopping on Bechedaw!"
+                    : "Your order is confirmed and the seller has been notified. Please keep the cash amount ready when your item is delivered — no online payment is needed right now."
+                  : isPaid
+                    ? "Your payment was verified on our server and your order is now confirmed. The seller has been notified and will prepare your item for shipping."
+                    : "We're waiting for the payment confirmation from the gateway. This page updates as soon as the server verifies it."}
               </p>
 
               {order && (
@@ -189,7 +250,7 @@ function SuccessView() {
                   </div>
                   <div className="rounded-2xl border border-border/70 bg-card px-4 py-3">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Transaction ID
+                      {isCod ? "COD reference" : "Transaction ID"}
                     </p>
                     <p className="mt-1 break-all font-mono text-sm font-semibold">
                       {payment?.transactionId ?? "Pending"}
@@ -197,7 +258,7 @@ function SuccessView() {
                   </div>
                   <div className="rounded-2xl border border-border/70 bg-card px-4 py-3">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Paid on
+                      {isCod ? "Ordered on" : "Paid on"}
                     </p>
                     <p className="mt-1 text-sm font-semibold">
                       {formatDateTime(payment?.createdAt ?? order.createdAt)}
@@ -208,7 +269,27 @@ function SuccessView() {
             )}
           </section>
 
-          {order && !isPaid && (
+          {order && !isPaid && isCod && (
+            <div className="flex flex-col gap-3 rounded-2xl border border-brand-saffron/40 bg-brand-saffron/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="flex items-start gap-2.5 text-sm leading-relaxed">
+                <Banknote className="mt-0.5 size-4 shrink-0 text-primary" />
+                <span>
+                  Pay <strong>{formatPrice(order.amount)}</strong> in cash when your
+                  item is delivered. The payment will be recorded automatically when
+                  delivery is confirmed.
+                </span>
+              </p>
+              <ButtonLink
+                href={detailHref}
+                variant="outline"
+                className="h-10 shrink-0 rounded-full px-5 font-semibold"
+              >
+                View order
+              </ButtonLink>
+            </div>
+          )}
+
+          {order && !isPaid && !isCod && (
             <div className="flex flex-col gap-3 rounded-2xl border border-brand-saffron/40 bg-brand-saffron/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="flex items-start gap-2.5 text-sm leading-relaxed">
                 <Clock className="mt-0.5 size-4 shrink-0 text-primary" />
@@ -286,15 +367,23 @@ function SuccessView() {
                   </div>
                   {payment && (
                     <div className="flex items-start gap-2.5">
-                      <CreditCard className="mt-0.5 size-4 shrink-0 text-primary" />
+                      {isCod ? (
+                        <Banknote className="mt-0.5 size-4 shrink-0 text-primary" />
+                      ) : (
+                        <CreditCard className="mt-0.5 size-4 shrink-0 text-primary" />
+                      )}
                       <div className="min-w-0">
                         <dt className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                           Payment method
                         </dt>
-                        <dd className="mt-0.5 flex flex-wrap items-center gap-2 font-medium capitalize">
-                          {payment.method === "sandbox"
-                            ? "Sandbox test gateway"
-                            : payment.method}
+                        <dd className="mt-0.5 flex flex-wrap items-center gap-2 font-medium">
+                          {isCod
+                            ? "Cash on Delivery"
+                            : payment.method === "sandbox"
+                              ? "Online card payment (sandbox)"
+                              : payment.method === "stripe"
+                                ? "Online card payment (Stripe)"
+                                : payment.method}
                           <span className="font-mono text-xs font-normal text-muted-foreground">
                             {payment.transactionId}
                           </span>

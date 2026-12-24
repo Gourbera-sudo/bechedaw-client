@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  Banknote,
   CreditCard,
   ExternalLink,
   MapPin,
@@ -114,6 +115,8 @@ export function BuyerOrders({
         <div className="space-y-4">
           {visible.map((order) => {
             const busy = busyId === order.id;
+            const isCod =
+              order.paymentMethod === "cod" || order.payment?.method === "cod";
             return (
               <article
                 key={order.id}
@@ -149,6 +152,11 @@ export function BuyerOrders({
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge value={order.status} />
                       <StatusBadge value={order.paymentStatus} />
+                      {isCod && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                          <Banknote className="size-3.5" /> Cash on Delivery
+                        </span>
+                      )}
                       <span className="text-xs text-muted-foreground">
                         Placed {formatDate(order.createdAt)}
                       </span>
@@ -169,8 +177,9 @@ export function BuyerOrders({
                   >
                     <ExternalLink className="size-3.5" /> Order details
                   </ButtonLink>
-                  {order.paymentStatus === "unpaid" && order.status === "pending" && (
-                    <>
+                  {order.paymentStatus === "unpaid" &&
+                    order.status === "pending" &&
+                    !isCod && (
                       <ButtonLink
                         href={`/checkout/${order.listingId}`}
                         size="sm"
@@ -178,25 +187,32 @@ export function BuyerOrders({
                       >
                         <CreditCard className="size-3.5" /> Continue to payment
                       </ButtonLink>
-                      <Button
-                        variant="ghost"
+                    )}
+                  {order.paymentStatus === "failed" &&
+                    order.status === "pending" &&
+                    !isCod && (
+                      <ButtonLink
+                        href={`/checkout/${order.listingId}`}
                         size="sm"
-                        disabled={busy}
-                        className="rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
-                        onClick={() => void act(order.id, "cancel")}
+                        className="rounded-full"
                       >
-                        <XCircle className="size-3.5" /> Cancel
-                      </Button>
-                    </>
-                  )}
-                  {order.paymentStatus === "failed" && order.status === "pending" && (
-                    <ButtonLink
-                      href={`/checkout/${order.listingId}`}
+                        <CreditCard className="size-3.5" /> Retry payment
+                      </ButtonLink>
+                    )}
+                  {((order.paymentStatus === "unpaid" &&
+                    order.status === "pending") ||
+                    (isCod &&
+                      order.status === "confirmed" &&
+                      order.paymentStatus !== "paid")) && (
+                    <Button
+                      variant="ghost"
                       size="sm"
-                      className="rounded-full"
+                      disabled={busy}
+                      className="rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      onClick={() => void act(order.id, "cancel")}
                     >
-                      <CreditCard className="size-3.5" /> Retry payment
-                    </ButtonLink>
+                      <XCircle className="size-3.5" /> Cancel
+                    </Button>
                   )}
                   {order.status === "shipped" && (
                     <Button
@@ -208,6 +224,13 @@ export function BuyerOrders({
                       <Truck className="size-3.5" /> Mark as delivered
                     </Button>
                   )}
+                  {isCod &&
+                    order.status === "confirmed" &&
+                    order.paymentStatus !== "paid" && (
+                      <span className="text-xs text-muted-foreground">
+                        Pay {formatPrice(order.amount)} in cash on delivery.
+                      </span>
+                    )}
                 </div>
               </article>
             );

@@ -27,7 +27,7 @@ Bechedaw is a community marketplace where people in India can buy and sell pre-o
 - **Buyer dashboard:** orders, order details, wishlist, profile management, and seller applications.
 - **Seller dashboard:** create/edit/manage listings, sales, purchases, order fulfillment, and profile management.
 - **Admin dashboard:** moderation for listings, categories, orders, reviews, users, sellers, seller applications, and payment transactions.
-- **Checkout & payments:** order creation, Stripe Checkout redirect (with an in-app sandbox gateway fallback), payment success/cancel pages, and refunds from the admin dashboard.
+- **Checkout & payments:** order creation with online card/UPI payment (Stripe Checkout, with an in-app sandbox gateway fallback) or Cash on Delivery, payment success/cancel pages, COD delivery settlement, and refunds from the admin dashboard.
 - **Notifications:** navbar notification bell with per-item and clear-all actions.
 - **Supporting pages:** about, contact, terms, unauthorized, 404, global error boundary, robots.txt, and sitemap.xml.
 
@@ -145,4 +145,7 @@ scripts/
 
 ## Payments
 
-Checkout calls `POST /api/payments/initiate` on the API. When the server has `STRIPE_SECRET_KEY` configured it returns a hosted Stripe Checkout URL and the browser redirects there; otherwise it returns the in-app sandbox gateway URL (`/payment/demo`). Stripe returns to the API callback which verifies the session and redirects to `/payment/success` or `/payment/cancel`.
+Checkout lets buyers choose between two payment methods:
+
+- **Online payment (card/UPI/netbanking):** Checkout creates an order and calls `POST /api/payments/initiate` on the API. When the server has `STRIPE_SECRET_KEY` configured it returns a hosted Stripe Checkout URL and the browser redirects there; otherwise it returns the in-app sandbox gateway URL (`/payment/demo`). Stripe returns to the API callback which verifies the session and redirects to `/payment/success` or `/payment/cancel`.
+- **Cash on Delivery (COD):** Checkout calls `POST /api/orders` with `paymentMethod: "cod"`. The order is confirmed immediately, the listing is reserved as sold, and a pending `cod` payment transaction is recorded. The seller can ship COD orders without prior online payment; confirming delivery marks the cash payment as collected (order `paymentStatus: "paid"`). Cancelling a COD order before shipment releases the listing back to the marketplace.

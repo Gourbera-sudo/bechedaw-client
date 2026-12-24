@@ -10,6 +10,7 @@ export type OrderStatus =
   | "cancelled"
   | "refunded";
 export type PaymentStatus = "unpaid" | "paid" | "failed" | "refunded";
+export type PaymentMethod = "online" | "cod";
 export type TransactionStatus = "pending" | "paid" | "failed" | "refunded";
 
 export interface AppUser {
@@ -92,6 +93,7 @@ export interface Order {
   amount: number;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
+  paymentMethod?: PaymentMethod;
   shippingAddress: string;
   createdAt: string;
   updatedAt: string;

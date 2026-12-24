@@ -176,8 +176,10 @@ function DemoContent({ paymentId }: { paymentId: string }) {
     payment.method === "sandbox"
       ? { icon: FlaskConical, label: "Sandbox test gateway (simulated)" }
       : payment.method === "stripe"
-        ? { icon: CreditCard, label: "Stripe Checkout" }
-        : { icon: CreditCard, label: payment.method };
+        ? { icon: CreditCard, label: "Online card payment (Stripe Checkout)" }
+        : payment.method === "cod"
+          ? { icon: CreditCard, label: "Cash on Delivery" }
+          : { icon: CreditCard, label: payment.method };
 
   return (
     <DemoShell>

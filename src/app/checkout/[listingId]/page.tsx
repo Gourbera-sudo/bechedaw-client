@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   BadgeCheck,
+  Banknote,
   Check,
   CreditCard,
   Loader2,
@@ -114,6 +115,7 @@ function CheckoutContent({
     true,
   );
   const [address, setAddress] = useState(user.address ?? "");
+  const [paymentMethod, setPaymentMethod] = useState<"online" | "cod">("online");
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -218,9 +220,22 @@ function CheckoutContent({
         {
           method: "POST",
           auth: true,
-          body: { listingId: listing.id, shippingAddress: trimmed },
+          body: {
+            listingId: listing.id,
+            shippingAddress: trimmed,
+            paymentMethod,
+          },
         },
       );
+
+      if (paymentMethod === "cod") {
+        toast.success("Order placed with Cash on Delivery");
+        router.push(
+          `/payment/success?orderId=${encodeURIComponent(orderRes.data.id)}`,
+        );
+        return;
+      }
+
       const payRes = await apiFetch<{ success: boolean; data: InitiateResponse }>(
         "/api/payments/initiate",
         {
@@ -340,7 +355,7 @@ function CheckoutContent({
                     Delivery address
                   </h2>
                   <p className="mt-0.5 text-sm text-muted-foreground">
-                    The seller ships to this address after payment is confirmed.
+                    The seller ships to this address after your order is confirmed.
                   </p>
                 </div>
               </div>
@@ -392,6 +407,76 @@ function CheckoutContent({
                 </p>
               </div>
             </section>
+
+            {/* Payment method */}
+            <section className="rounded-3xl border border-border/80 bg-card p-5 shadow-sm sm:p-6">
+              <div className="flex items-start gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/8 text-primary">
+                  <CreditCard className="size-4.5" />
+                </span>
+                <div>
+                  <h2 className="font-heading text-lg font-semibold tracking-tight">
+                    Payment method
+                  </h2>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    Pay online by card, UPI or netbanking, or pay cash when your
+                    order is delivered.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("online")}
+                  disabled={submitting}
+                  aria-pressed={paymentMethod === "online"}
+                  className={cn(
+                    "relative rounded-2xl border p-4 text-left transition-colors",
+                    paymentMethod === "online"
+                      ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                      : "border-border/80 bg-background/60 hover:border-primary/40",
+                  )}
+                >
+                  <span className="flex items-center gap-2 font-heading text-base font-semibold">
+                    <CreditCard className="size-4.5 text-primary" />
+                    Online payment
+                    {paymentMethod === "online" && (
+                      <Check className="ml-auto size-4 text-primary" />
+                    )}
+                  </span>
+                  <span className="mt-2 block text-xs leading-relaxed text-muted-foreground">
+                    Debit/credit card, UPI or netbanking through our secure payment
+                    gateway. Your order is confirmed as soon as payment succeeds.
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod("cod")}
+                  disabled={submitting}
+                  aria-pressed={paymentMethod === "cod"}
+                  className={cn(
+                    "relative rounded-2xl border p-4 text-left transition-colors",
+                    paymentMethod === "cod"
+                      ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+                      : "border-border/80 bg-background/60 hover:border-primary/40",
+                  )}
+                >
+                  <span className="flex items-center gap-2 font-heading text-base font-semibold">
+                    <Banknote className="size-4.5 text-primary" />
+                    Cash on Delivery
+                    {paymentMethod === "cod" && (
+                      <Check className="ml-auto size-4 text-primary" />
+                    )}
+                  </span>
+                  <span className="mt-2 block text-xs leading-relaxed text-muted-foreground">
+                    Pay {formatPrice(listing.price)} in cash when the seller
+                    delivers your item. No online payment is needed now.
+                  </span>
+                </button>
+              </div>
+            </section>
           </div>
 
           {/* Order summary */}
@@ -439,8 +524,9 @@ function CheckoutContent({
                     </dd>
                   </div>
                   <p className="mt-1 text-[11px] text-muted-foreground">
-                    Prices are in Indian Rupees (INR). The amount is verified on our
-                    server before payment.
+                    {paymentMethod === "cod"
+                      ? `Pay ${formatPrice(listing.price)} in cash when your item is delivered. Prices are in Indian Rupees (INR).`
+                      : "Prices are in Indian Rupees (INR). The amount is verified on our server before payment."}
                   </p>
                 </div>
               </dl>
@@ -452,21 +538,39 @@ function CheckoutContent({
               >
                 {submitting ? (
                   <>
-                    <Loader2 className="size-4.5 animate-spin" /> Reserving your item…
+                    <Loader2 className="size-4.5 animate-spin" />
+                    {paymentMethod === "cod"
+                      ? "Placing your order…"
+                      : "Reserving your item…"}
                   </>
                 ) : (
                   <>
-                    <LockKeyhole className="size-4.5" /> Continue to payment
+                    {paymentMethod === "cod" ? (
+                      <>
+                        <Banknote className="size-4.5" /> Place order — Cash on Delivery
+                      </>
+                    ) : (
+                      <>
+                        <LockKeyhole className="size-4.5" /> Continue to payment
+                      </>
+                    )}
                   </>
                 )}
               </Button>
 
               <ul className="mt-4 space-y-2 text-xs text-muted-foreground">
-                {[
-                  "Your order is reserved while you complete payment.",
-                  "Item is marked sold only after payment succeeds.",
-                  "If payment fails, you can retry from your orders.",
-                ].map((line) => (
+                {(paymentMethod === "cod"
+                  ? [
+                      "Your order is confirmed immediately and the seller is notified.",
+                      "The item is reserved for you when the order is placed.",
+                      "Pay the exact amount in cash when your item is delivered.",
+                    ]
+                  : [
+                      "Your order is reserved while you complete payment.",
+                      "Item is marked sold only after payment succeeds.",
+                      "If payment fails, you can retry from your orders.",
+                    ]
+                ).map((line) => (
                   <li key={line} className="flex items-start gap-2">
                     <Check className="mt-0.5 size-3.5 shrink-0 text-primary" />
                     <span>{line}</span>
@@ -479,9 +583,9 @@ function CheckoutContent({
               <div className="flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
                 <Wallet className="mt-0.5 size-4 shrink-0 text-primary" />
                 <p>
-                  Payments are processed by an encrypted gateway. Bechedaw never stores
-                  your card or UPI details, and sellers are only notified after payment is
-                  verified.
+                  Online payments are processed by an encrypted gateway and Bechedaw
+                  never stores your card or UPI details. With Cash on Delivery, you
+                  pay in cash when your item arrives.
                 </p>
               </div>
             </div>

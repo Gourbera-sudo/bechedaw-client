@@ -102,7 +102,7 @@ export default function AdminTransactionsPage() {
       <PageHeader
         eyebrow="Admin console"
         title="Transactions"
-        description="Every payment attempt made through the Bechedaw gateway, with buyer, seller and order context for reconciliation."
+        description="Every payment made through the Bechedaw gateway or Cash on Delivery, with buyer, seller and order context for reconciliation."
       />
 
       <div className="space-y-3 rounded-2xl border border-border/80 bg-card p-3 shadow-sm">
@@ -147,6 +147,7 @@ export default function AdminTransactionsPage() {
             className={SELECT_CLASS}
           >
             <option value="">All methods</option>
+            <option value="cod">Cash on Delivery</option>
             <option value="sandbox">Sandbox</option>
             <option value="stripe">Stripe</option>
           </select>
@@ -215,7 +216,13 @@ export default function AdminTransactionsPage() {
                       </span>
                       <StatusBadge value={txn.status} />
                       <span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                        {txn.method}
+                        {txn.method === "cod"
+                          ? "Cash on Delivery"
+                          : txn.method === "stripe"
+                            ? "Stripe"
+                            : txn.method === "sandbox"
+                              ? "Sandbox"
+                              : txn.method}
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground">

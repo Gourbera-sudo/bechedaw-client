@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
+  Banknote,
   MapPin,
   Package,
   ReceiptText,
@@ -302,6 +303,12 @@ export default function AdminOrdersPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <StatusBadge value={order.status} />
                         <StatusBadge value={order.paymentStatus} />
+                        {(order.paymentMethod === "cod" ||
+                          order.payment?.method === "cod") && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                            <Banknote className="size-3.5" /> Cash on Delivery
+                          </span>
+                        )}
                         {order.payment && (
                           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                             <ReceiptText className="size-3.5" />

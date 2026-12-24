@@ -107,12 +107,15 @@ function CancelView() {
         : `/dashboard/user/orders/${orderId}`
     : ordersHref;
 
+  const isCod =
+    order?.paymentMethod === "cod" || order?.payment?.method === "cod";
   const isPaid = Boolean(
     order &&
       (order.paymentStatus === "paid" ||
-        order.status === "confirmed" ||
-        order.status === "shipped" ||
-        order.status === "delivered"),
+        (!isCod &&
+          (order.status === "confirmed" ||
+            order.status === "shipped" ||
+            order.status === "delivered"))),
   );
   const isClosed = Boolean(
     order && (order.status === "cancelled" || order.status === "refunded"),

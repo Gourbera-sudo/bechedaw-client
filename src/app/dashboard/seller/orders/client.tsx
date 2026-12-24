@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  Banknote,
   ExternalLink,
   MapPin,
   Package,
@@ -47,13 +48,21 @@ export default function SellerOrdersPage() {
     (order) => filter === "all" || order.status === filter,
   );
   const awaitingShipment = orders.filter(
-    (order) => order.status === "confirmed" && order.paymentStatus === "paid",
+    (order) =>
+      order.status === "confirmed" &&
+      (order.paymentStatus === "paid" ||
+        order.paymentMethod === "cod" ||
+        order.payment?.method === "cod"),
   ).length;
 
   const ship = async (order: Order) => {
+    const isCod =
+      order.paymentMethod === "cod" || order.payment?.method === "cod";
     if (
       !window.confirm(
-        "Mark this order as shipped? The buyer will be notified and can confirm delivery.",
+        isCod
+          ? "Mark this cash on delivery order as shipped? The buyer will be notified and should pay cash on delivery."
+          : "Mark this order as shipped? The buyer will be notified and can confirm delivery.",
       )
     ) {
       return;
@@ -78,7 +87,7 @@ export default function SellerOrdersPage() {
       <PageHeader
         eyebrow="Seller dashboard"
         title="Sales & orders"
-        description="Pack and ship paid orders, and keep an eye on every sale from your shop."
+        description="Pack and ship paid and cash-on-delivery orders, and keep an eye on every sale from your shop."
         actions={
           <ButtonLink
             href="/dashboard/seller/listings"
@@ -95,8 +104,8 @@ export default function SellerOrdersPage() {
           <div className="mb-5 flex flex-col gap-2 rounded-2xl border border-brand-saffron/40 bg-brand-saffron/10 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
             <p className="flex items-center gap-2 font-medium">
               <Truck className="size-4 text-primary" />
-              {awaitingShipment} paid order{awaitingShipment === 1 ? "" : "s"} waiting to
-              be shipped.
+              {awaitingShipment} confirmed order{awaitingShipment === 1 ? "" : "s"} waiting
+              to be shipped.
             </p>
             <button
               type="button"
@@ -172,8 +181,12 @@ export default function SellerOrdersPage() {
               <div className="space-y-4">
                 {visible.map((order) => {
                   const busy = busyId === order.id;
+                  const isCod =
+                    order.paymentMethod === "cod" ||
+                    order.payment?.method === "cod";
                   const canShip =
-                    order.status === "confirmed" && order.paymentStatus === "paid";
+                    order.status === "confirmed" &&
+                    (order.paymentStatus === "paid" || isCod);
                   const title =
                     order.listing?.title ?? order.listingTitle ?? "Pre-owned item";
                   return (
@@ -209,6 +222,11 @@ export default function SellerOrdersPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <StatusBadge value={order.status} />
                             <StatusBadge value={order.paymentStatus} />
+                            {isCod && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                <Banknote className="size-3.5" /> Cash on Delivery
+                              </span>
+                            )}
                             <span className="text-xs text-muted-foreground">
                               Ordered {formatDate(order.createdAt)}
                             </span>
@@ -247,7 +265,9 @@ export default function SellerOrdersPage() {
                         )}
                         {order.status === "delivered" && (
                           <span className="text-xs text-muted-foreground">
-                            Delivered to the buyer. Nice work!
+                            {isCod
+                              ? "Delivered to the buyer and cash collected."
+                              : "Delivered to the buyer. Nice work!"}
                           </span>
                         )}
                         {order.status === "pending" && order.paymentStatus !== "paid" && (
