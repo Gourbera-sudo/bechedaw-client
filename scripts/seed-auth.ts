@@ -74,7 +74,8 @@ const SEED_ACCOUNTS = [
 
 async function main() {
   loadEnv();
-  const { auth } = await import("../src/lib/auth");
+  const { getAuth } = await import("../src/lib/auth");
+  const auth = await getAuth();
   const { MongoClient } = await import("mongodb");
 
   const client = new MongoClient(process.env.MONGODB_URI!);
